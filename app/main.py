@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
+
+from .store import StorageError
 
 from .schemas import Task, TaskCreate, TaskStatus
 from .service import complete_task, create_task, get_task, list_tasks
@@ -49,3 +52,8 @@ def complete_existing_task(task_id: int) -> Task:
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     return task
+
+
+@app.exception_handler(StorageError)
+async def storage_error_handler(request: Request, exc: StorageError) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": "Task storage is unavailable."})

@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class TaskStatus(str, Enum):
@@ -31,3 +31,10 @@ class TaskCreate(BaseModel):
     title: str = Field(min_length=3, max_length=80)
     description: str = Field(default="", max_length=200)
     priority: TaskPriority = TaskPriority.medium
+
+    @field_validator("title")
+    @classmethod
+    def reject_blank_title(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Title must contain non-whitespace characters")
+        return value
